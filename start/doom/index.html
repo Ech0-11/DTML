@@ -75,12 +75,17 @@
     var loadEl = document.getElementById('loading');
 
     function showFatal(msg) {
-      if (loadEl) {
-        loadEl.style.display = 'block';
-        loadEl.style.animation = 'none';
-        loadEl.style.pointerEvents = 'auto';
-        loadEl.textContent = msg;
+      if (!loadEl) {
+        loadEl = document.createElement('div');
+        loadEl.id = 'loading';
       }
+      if (!loadEl.parentNode && document.body) {
+        document.body.appendChild(loadEl);
+      }
+      loadEl.style.setProperty('display', 'block', 'important');
+      loadEl.style.animation = 'none';
+      loadEl.style.pointerEvents = 'auto';
+      loadEl.textContent = msg;
     }
 
     window.onerror = function(msg, url, line) {
@@ -456,6 +461,10 @@
             },
             I_UpdateNoBlit: function() {},
             I_FinishUpdate: function() {
+              if (loadEl && loadEl.parentNode) {
+                loadEl.style.setProperty('display', 'none', 'important');
+                loadEl.remove();
+              }
               if (!wasmInstance || !wasmInstance.exports.screens) return;
               var view = new DataView(memory.buffer);
               var screenPtr = view.getUint32(wasmInstance.exports.screens.value, true);
@@ -574,7 +583,10 @@
         wasmInstance.exports.D_DoomMain();
         console.log('[DOOM] D_DoomMain returned successfully');
 
-        if (loadEl) loadEl.style.display = 'none';
+        if (loadEl) {
+          loadEl.style.setProperty('display', 'none', 'important');
+          loadEl.remove();
+        }
         canvas.focus();
 
         function step() {
